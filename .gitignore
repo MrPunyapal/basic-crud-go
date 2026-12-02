@@ -1,0 +1,10 @@
+/.env
+/.env.local
+/.env.*.local
+!/.env.example
+/node_modules/
+/app.exe
+/app
+/storage/*.sqlite
+/storage/*.sqlite-*
+/coverage.out
