@@ -191,6 +191,11 @@ tbody td, tbody th { vertical-align: top; }
 .narrow > * + * { margin-block-start: 2rem; }
 .breadcrumb { display: inline-flex; align-items: center; gap: .6rem; color: var(--muted); font-size: .875rem; font-weight: 550; }
 .form-heading h1 { margin-block-start: 1rem; }
+.form { display: grid; gap: 1rem; min-width: 0; padding: 1.5rem; }
+.form > label { display: grid; align-content: start; gap: .4rem; min-width: 0; }
+.form > .checkbox-field { display: flex; align-items: center; gap: .5rem; }
+.form input[type=checkbox] { width: 1rem; min-height: 1rem; padding: 0; accent-color: var(--red); }
+.form-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-block-start: .5rem; }
 .post-form { padding: 2rem; }
 .form-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(17.5rem, .65fr); align-items: start; gap: 1.5rem; }
 .form-sidebar { display: grid; gap: 1.5rem; }
@@ -291,6 +296,6 @@ trix-toolbar .trix-button.trix-active { background: #f5f5f4; }
     .filter-bar, .filter-bar form { align-items: stretch; flex-direction: column; width: 100%; }
     #posts-search { width: 100%; }
     .pagination { align-items: start; flex-direction: column; padding-inline: 1rem; }
-    .post-form, .form-section { padding: 1rem; }
+    .form, .post-form, .form-section { padding: 1rem; }
     .article-content, .article footer { padding: 1.25rem; }
 }

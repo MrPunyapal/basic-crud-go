@@ -5,7 +5,7 @@
 <form class="card form" action="/posts/{{.Post.ID}}{{.Query}}" method="post" enctype="multipart/form-data" novalidate>
 {{csrfField}}{{methodField "PUT"}}
 {{template "posts.fields" .}}
-<button class="button primary" type="submit">{{index .Labels "Update Post"}}</button>
-<a class="button" href="/posts/{{.Post.ID}}{{.Query}}">{{index .Labels "Cancel"}}</a>
+<div class="form-actions"><button class="button primary" type="submit">{{index .Labels "Update Post"}}</button>
+<a class="button" href="/posts/{{.Post.ID}}{{.Query}}">{{index .Labels "Cancel"}}</a></div>
 </form></section>
 {{end}}

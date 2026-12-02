@@ -23,5 +23,5 @@
 {{if error "image"}}<span class="field-errors">{{error "image"}}</span>{{end}}
 <img class="image-preview" data-image-preview src="{{if .Post}}{{.Post.ImageURL}}{{end}}" alt="{{index .Labels "Image preview"}}" {{if not .Post}}hidden{{end}}>
 {{$featured := "0"}}{{if .Form.IsFeatured}}{{$featured = "1"}}{{end}}
-<label><input type="checkbox" name="is_featured" value="1" {{if eq (old "is_featured" $featured) "1"}}checked{{end}}> {{index .Labels "Is Featured"}}</label>
+<label class="checkbox-field"><input type="checkbox" name="is_featured" value="1" {{if eq (old "is_featured" $featured) "1"}}checked{{end}}> {{index .Labels "Is Featured"}}</label>
 {{end}}
