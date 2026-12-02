@@ -1,0 +1,74 @@
+{{template "layout" .}}
+{{define "title"}}{{index .Labels "Posts"}} · Basic CRUD{{end}}
+{{define "content"}}
+<section class="index-heading">
+    <h1>{{index .Labels "Posts"}}</h1>
+    <div class="filter-bar">
+        <form method="get" action="/posts" role="search">
+            {{if .Filters.Published}}<input type="hidden" name="published" value="1">{{end}}
+            {{if .Filters.SortBy}}<input type="hidden" name="sortBy" value="{{.Filters.SortBy}}">{{end}}
+            {{if .Filters.Direction}}<input type="hidden" name="direction" value="{{.Filters.Direction}}">{{end}}
+            <label class="sr-only" for="posts-search">{{index .Labels "Search here"}}</label>
+            <input id="posts-search" type="search" name="search" value="{{.Filters.Search}}" placeholder="{{index .Labels "Search here"}}">
+            <button class="button" type="submit">{{index .Labels "Search"}}</button>
+        </form>
+        <a class="button primary" href="{{.PublishedURL}}">{{if .Filters.Published}}{{index .Labels "All Posts"}}{{else}}{{index .Labels "Published Posts"}}{{end}}</a>
+    </div>
+</section>
+<div class="card table-scroll" tabindex="0" role="region" aria-label="{{index .Labels "Posts"}}">
+    <table>
+        <thead>
+            <tr>
+                <th scope="col">#</th>
+                {{template "components.sort" (dict "Current" .Filters.SortBy "Direction" .Filters.Direction "Column" "title" "URL" .Sort.Title "Label" (index .Labels "Title"))}}
+                <th scope="col">{{index .Labels "Category"}}</th>
+                {{template "components.sort" (dict "Current" .Filters.SortBy "Direction" .Filters.Direction "Column" "is_featured" "URL" .Sort.IsFeatured "Label" (index .Labels "Featured"))}}
+                {{template "components.sort" (dict "Current" .Filters.SortBy "Direction" .Filters.Direction "Column" "created_at" "URL" .Sort.CreatedAt "Label" (index .Labels "Dates"))}}
+                <th scope="col">{{index .Labels "Actions"}}</th>
+            </tr>
+        </thead>
+        <tbody>
+            {{range .Posts}}
+            <tr>
+                <td><span class="row-number">{{.Row}}</span></td>
+                <th scope="row"><a class="post-title" href="/posts/{{.ID}}{{$.Query}}">{{.Title}}</a></th>
+                <td><span class="badge category">{{.CategoryTitle}}</span></td>
+                <td>{{template "components.featured" (dict "Labels" $.Labels "Value" .IsFeatured)}}</td>
+                <td class="table-dates">
+                    {{if .CreatedAt}}<time datetime="{{.CreatedAt}}" data-format-date>{{.CreatedAt}}</time>{{end}}
+                    {{if .UpdatedAt}}<time class="relative-date" datetime="{{.UpdatedAt}}" data-relative-date>{{.UpdatedAt}}</time>{{end}}
+                </td>
+                <td>{{template "components.post-actions" (dict "Labels" $.Labels "Post" . "Query" $.Query "Detail" false "ReturnTo" $.ReturnTo)}}</td>
+            </tr>
+            {{else}}
+            <tr><td class="empty" colspan="6">
+                <h2>{{index .Labels "No posts found"}}</h2>
+                {{if or .Filters.Search .Filters.Published}}
+                    <a class="button" href="/posts">{{index .Labels "All Posts"}}</a>
+                {{else}}
+                    <a class="button primary" href="/posts/create{{.Query}}">{{index .Labels "Create Post"}}</a>
+                {{end}}
+            </td></tr>
+            {{end}}
+        </tbody>
+    </table>
+</div>
+{{if gt .Pagination.LastPage 1}}
+<nav class="card pagination" aria-label="{{index .Labels "Pagination"}}">
+    <span class="page-range">{{.Pagination.From}}–{{.Pagination.To}} / {{.Pagination.Total}}</span>
+    <div class="page-links">
+        {{if .Pagination.Previous}}<a href="{{.Pagination.Previous}}" rel="prev">{{index .Labels "Previous"}}</a>{{end}}
+        {{range .Pagination.Links}}
+            {{if .Active}}
+                <span aria-current="page">{{.Label}}</span>
+            {{else if .URL}}
+                <a href="{{.URL}}">{{.Label}}</a>
+            {{else}}
+                <span>{{.Label}}</span>
+            {{end}}
+        {{end}}
+        {{if .Pagination.Next}}<a href="{{.Pagination.Next}}" rel="next">{{index .Labels "Next"}}</a>{{end}}
+    </div>
+</nav>
+{{end}}
+{{end}}

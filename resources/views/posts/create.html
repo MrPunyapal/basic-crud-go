@@ -1,0 +1,11 @@
+{{template "layout" .}}
+{{define "title"}}{{index .Labels "Create Post"}} · Basic CRUD{{end}}
+{{define "content"}}
+<section class="narrow"><h1>{{index .Labels "Create Post"}}</h1>
+<form class="card form" action="/posts" method="post" enctype="multipart/form-data" novalidate>
+{{csrfField}}
+{{template "posts.fields" .}}
+<button class="button primary" type="submit">{{index .Labels "Save Post"}}</button>
+<a class="button" href="/posts{{.Query}}">{{index .Labels "Cancel"}}</a>
+</form></section>
+{{end}}

@@ -1,0 +1,5 @@
+{{if .Value}}
+<span class="badge featured">{{index .Labels "Featured"}}</span>
+{{else}}
+<span class="badge regular">{{index .Labels "Regular"}}</span>
+{{end}}

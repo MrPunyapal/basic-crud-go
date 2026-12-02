@@ -1,0 +1,30 @@
+{{template "layout" .}}
+{{define "title"}}{{.Post.Title}} · Basic CRUD{{end}}
+{{define "content"}}
+<div class="narrow">
+    <header class="detail-header">
+        <div>
+            <a class="breadcrumb" href="/posts{{.Query}}">{{index .Labels "View All"}}</a>
+            <div class="detail-meta">
+                <span class="badge category">{{.Post.CategoryTitle}}</span>
+                {{template "components.featured" (dict "Labels" .Labels "Value" .Post.IsFeatured)}}
+                {{if .Post.PublishedAt}}<span>{{index .Labels "Published"}} <time datetime="{{.Post.PublishedAt}}" data-format-datetime>{{.Post.PublishedAt}}</time></span>{{end}}
+                {{if .Post.UpdatedAt}}<span>{{index .Labels "Updated"}} <time datetime="{{.Post.UpdatedAt}}" data-relative-date>{{.Post.UpdatedAt}}</time></span>{{end}}
+            </div>
+            <h1>{{.Post.Title}}</h1>
+            {{if .Post.Description}}<p class="description">{{.Post.Description}}</p>{{end}}
+        </div>
+        {{template "components.post-actions" (dict "Labels" .Labels "Post" .Post "Query" .Query "Detail" true "ReturnTo" .ReturnTo)}}
+    </header>
+    <article class="card article">
+        {{if .Post.ImageURL}}<img class="cover" src="{{.Post.ImageURL}}" alt="{{.Post.Title}}">{{end}}
+        <div class="article-content">{{.Post.ContentHTML}}</div>
+        <footer>
+            <div class="tags">
+                {{range .Post.Tags}}<span class="badge regular">{{.}}</span>{{end}}
+            </div>
+            {{template "components.featured" (dict "Labels" .Labels "Value" .Post.IsFeatured)}}
+        </footer>
+    </article>
+</div>
+{{end}}

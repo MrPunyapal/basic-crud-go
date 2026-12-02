@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="{{.Lang}}" dir="{{.Dir}}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{block "title" .}}Basic CRUD{{end}}</title>
+    {{vite "resources/js/app.js"}}
+</head>
+<body>
+    <a class="skip-link" href="#main">{{index .Labels "Skip to content"}}</a>
+    <header class="site-header">
+        <div class="shell header-inner">
+            <a class="brand" href="/posts{{.Query}}"><span aria-hidden="true">L</span> Basic CRUD</a>
+            <div class="navigation">
+                <nav aria-label="{{index .Labels "Main navigation"}}">
+                    <a href="/posts{{.Query}}">{{index .Labels "Posts"}}</a>
+                    <a class="button primary" href="/posts/create{{.Query}}">{{index .Labels "Create Post"}}</a>
+                    <a href="https://github.com/MrPunyapal/basic-crud-go" rel="noopener noreferrer">GitHub</a>
+                </nav>
+                {{$languages := dict "en" "English" "fr" "Français" "ar" "العربية" "hi" "हिन्दी" "gu" "ગુજરાતી"}}
+                <details class="language">
+                    <summary class="button" aria-label="{{index .Labels "Languages"}}">
+                        {{index $languages .Lang}}
+                        <span aria-hidden="true">⌄</span>
+                    </summary>
+                    <nav aria-label="{{index .Labels "Languages"}}">
+                        {{range $code := list "en" "fr" "ar" "hi" "gu"}}
+                            <a href="/set-locale/{{$code}}?return_to={{urlquery $.ReturnTo}}"
+                               lang="{{$code}}" {{if eq $.Lang $code}}aria-current="true"{{end}}>{{index $languages $code}}</a>
+                        {{end}}
+                    </nav>
+                </details>
+            </div>
+        </div>
+    </header>
+    <main class="shell page" id="main">
+        {{if .Success}}<p role="status" class="notice">{{.Success}}</p>{{end}}
+        {{block "content" .}}{{end}}
+    </main>
+</body>
+</html>

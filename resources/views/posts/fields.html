@@ -1,0 +1,27 @@
+{{define "posts.fields"}}
+{{with errors}}{{if .}}<div class="notice" role="alert" data-validation-summary tabindex="-1"><p>{{index $.Labels "Check the highlighted fields."}}</p><ul>{{range .}}{{range .Messages}}<li>{{.}}</li>{{end}}{{end}}</ul></div>{{end}}{{end}}
+<template id="editor-toolbar-labels">
+  <span data-trix-key="bold">{{index .Labels "Bold"}}</span><span data-trix-key="italic">{{index .Labels "Italic"}}</span>
+  <span data-trix-key="strike">{{index .Labels "Strikethrough"}}</span><span data-trix-key="link">{{index .Labels "Link"}}</span>
+  <span data-trix-key="heading1">{{index .Labels "Heading"}}</span><span data-trix-key="quote">{{index .Labels "Quote"}}</span>
+</template>
+<label id="title-label">{{index .Labels "Title"}}<input id="title" name="title" maxlength="100" required value="{{old "title" .Form.Title}}" {{if error "title"}}aria-invalid="true" aria-describedby="title-errors"{{end}}></label>
+{{if error "title"}}<span class="field-errors" id="title-errors">{{error "title"}}</span>{{end}}
+<label>{{index .Labels "Slug"}}<input id="slug" name="slug" maxlength="120" required value="{{old "slug" .Form.Slug}}" {{if error "slug"}}aria-invalid="true" aria-describedby="slug-errors"{{end}}></label>
+{{if error "slug"}}<span class="field-errors" id="slug-errors">{{error "slug"}}</span>{{end}}
+<label>{{index .Labels "Description"}}<textarea name="description" required>{{old "description" .Form.Description}}</textarea></label>
+<label id="content-label">{{index .Labels "Content"}}<textarea id="content" name="content" rows="10" required>{{old "content" .Form.Content}}</textarea></label>
+{{$categoryID := old "category_id" (printf "%d" .Form.CategoryID)}}
+<label>{{index .Labels "Category"}}<select name="category_id" required><option value="">{{index .Labels "Select a Category"}}</option>{{range .Categories}}<option value="{{.ID}}" {{if eq (printf "%d" .ID) $categoryID}}selected{{end}}>{{.Title}}</option>{{end}}</select></label>
+{{if error "category_id"}}<span class="field-errors">{{error "category_id"}}</span>{{end}}
+<label>{{index .Labels "Tags"}}<select id="tags" name="tags[]" multiple>{{range $tag := .Tags}}<option value="{{$tag}}" {{range $.Form.Tags}}{{if eq . $tag}}selected{{end}}{{end}}>{{$tag}}</option>{{end}}</select></label>
+<label>{{index .Labels "Published At"}}<input type="datetime-local" name="published_at" value="{{old "published_at" .Form.PublishedAt}}"></label>
+{{if error "published_at"}}<span class="field-errors">{{error "published_at"}}</span>{{end}}
+<h3>{{index .Labels "Cover image"}}</h3>
+<label for="image">{{index .Labels "Upload an image"}}</label><input id="image" name="image" type="file" accept="image/jpeg,image/png,image/gif,image/webp,image/bmp">
+<label>{{index .Labels "Image URL"}}<input id="image_url" name="image_url" type="url" value="{{old "image_url" ""}}" autocomplete="url"></label>
+{{if error "image"}}<span class="field-errors">{{error "image"}}</span>{{end}}
+<img class="image-preview" data-image-preview src="{{if .Post}}{{.Post.ImageURL}}{{end}}" alt="{{index .Labels "Image preview"}}" {{if not .Post}}hidden{{end}}>
+{{$featured := "0"}}{{if .Form.IsFeatured}}{{$featured = "1"}}{{end}}
+<label><input type="checkbox" name="is_featured" value="1" {{if eq (old "is_featured" $featured) "1"}}checked{{end}}> {{index .Labels "Is Featured"}}</label>
+{{end}}

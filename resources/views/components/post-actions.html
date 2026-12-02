@@ -1,0 +1,16 @@
+<div class="post-actions{{if .Detail}} detail-actions{{end}}">
+    <form action="/posts/{{.Post.ID}}/feature{{.Query}}" method="post">
+        {{csrfField}}
+        {{methodField "PATCH"}}
+        <input type="hidden" name="return_to" value="{{.ReturnTo}}">
+        <button class="{{if .Detail}}button{{else}}text-action{{end}}{{if .Post.IsFeatured}} accent{{end}}" type="submit">{{if .Post.IsFeatured}}{{index .Labels "Unfeature"}}{{else}}{{index .Labels "Feature"}}{{end}}</button>
+    </form>
+    {{if not .Detail}}<span aria-hidden="true">/</span>{{end}}
+    <a class="{{if .Detail}}button{{else}}text-action{{end}}" href="/posts/{{.Post.ID}}/edit{{.Query}}">{{index .Labels "Edit"}}</a>
+    {{if not .Detail}}<span aria-hidden="true">/</span>{{end}}
+    <form action="/posts/{{.Post.ID}}{{.Query}}" method="post" data-confirm="{{index .Labels "Are you sure you want to delete this post?"}}">
+        {{csrfField}}
+        {{methodField "DELETE"}}
+        <button class="{{if .Detail}}button{{else}}text-action{{end}} danger" type="submit">{{index .Labels "Delete"}}</button>
+    </form>
+</div>
