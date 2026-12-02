@@ -13,20 +13,6 @@ An educational companion to [Laravel Basic CRUD for PHP](https://github.com/MrPu
 - English, French, Arabic (RTL), Hindi, and Gujarati interface catalogs with a persistent locale preference.
 - SQLite by default and a PostgreSQL driver for deployments and compatibility checks.
 
-## Screenshots
-
-The screenshots below were captured from local browser runs. PHP reference captures are included to compare the matching list layout.
-
-| Laravel Go | PHP reference |
-| --- | --- |
-| ![Laravel Go posts list](docs/screenshots/posts-desktop.png) | ![PHP posts list](docs/screenshots/php-posts-desktop.png) |
-
-![Create post form](docs/screenshots/create-desktop.png)
-
-| Mobile English | Mobile Arabic RTL |
-| --- | --- |
-| ![Mobile posts list](docs/screenshots/posts-mobile.png) | ![Mobile Arabic posts list](docs/screenshots/posts-mobile-arabic.png) |
-
 ## Requirements
 
 - Go 1.27 or newer, as required by the current Laravel Go release.
