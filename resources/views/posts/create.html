@@ -1,5 +1,6 @@
 {{template "layout" .}}
 {{define "title"}}{{index .Labels "Create Post"}} · Basic CRUD{{end}}
+{{define "assets"}}{{vite "resources/js/post-form.js" "resources/js/app.js"}}{{end}}
 {{define "content"}}
 <section class="narrow"><h1>{{index .Labels "Create Post"}}</h1>
 <form class="card form" action="/posts" method="post" enctype="multipart/form-data" novalidate>

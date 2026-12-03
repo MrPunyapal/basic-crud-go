@@ -8,7 +8,7 @@
   "scripts": {
     "build": "vite build",
     "test:browser": "playwright test --config tests/browser/playwright.config.js",
-    "check": "node --check resources/js/app.js && node --check vite.config.js",
+    "check": "node --check resources/js/app.js && node --check resources/js/post-form.js && node --check vite.config.js",
     "dev": "vite"
   },
   "dependencies": {

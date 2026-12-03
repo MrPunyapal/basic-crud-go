@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{block "title" .}}Basic CRUD{{end}}</title>
-    {{vite "resources/js/app.js"}}
+    {{block "assets" .}}{{vite "resources/js/app.js"}}{{end}}
 </head>
 <body>
     <a class="skip-link" href="#main">{{index .Labels "Skip to content"}}</a>
