@@ -35,6 +35,23 @@ type PageInfo struct {
 	Previous, Next                  string
 	Links                           []pagination.Link
 }
+type postListRecord struct {
+	ID         int64
+	Title      string
+	Category   *string `db:"category_title"`
+	IsFeatured bool
+	CreatedAt  time.Time
+	UpdatedAt  time.Time
+}
+
+type PostListItem struct {
+	ID                   int64
+	Title, CategoryTitle string
+	CreatedAt, UpdatedAt string
+	IsFeatured           bool
+	Row                  int
+}
+
 type PostDTO struct {
 	ID, CategoryID                                                                                       int64
 	Title, Slug, Description, Content, Image, CategoryTitle, PublishedAt, CreatedAt, UpdatedAt, ImageURL string
@@ -47,7 +64,7 @@ type Data struct {
 	Lang, Dir, Query, ReturnTo, Success string
 	Labels                              map[string]string
 	Post                                *PostDTO
-	Posts                               []PostDTO
+	Posts                               []PostListItem
 	Form                                PostDTO
 	Categories                          []models.Category
 	Tags                                []string
@@ -86,7 +103,7 @@ func queryPart(r *web.Request) string {
 	return "?" + r.URL.RawQuery
 }
 func dto(p models.Post) PostDTO {
-	x := PostDTO{ID: p.ID, CategoryID: p.CategoryID, Title: p.Title, Slug: p.Slug, Description: p.Description, Content: p.Content, IsFeatured: p.IsFeatured, CreatedAt: p.CreatedAt.Format(time.RFC3339), UpdatedAt: p.UpdatedAt.Format(time.RFC3339), ContentHTML: template.HTML(uploads.SanitizeContent(p.Content))}
+	x := PostDTO{ID: p.ID, CategoryID: p.CategoryID, Title: p.Title, Slug: p.Slug, Description: p.Description, Content: p.Content, IsFeatured: p.IsFeatured, CreatedAt: p.CreatedAt.Format(time.RFC3339), UpdatedAt: p.UpdatedAt.Format(time.RFC3339)}
 	if p.Image != nil {
 		x.Image = *p.Image
 		x.ImageURL = uploads.PublicURL(*p.Image)
@@ -106,7 +123,7 @@ func Index(r *web.Request) *web.Response {
 	d := base(r)
 	f := parseFilters(r.URL.Query())
 	d.Filters = f
-	q := models.QueryPost().With("category")
+	q := models.QueryPost()
 	if f.Search != "" {
 		q = q.Where("title", "like", "%"+strings.ReplaceAll(f.Search, "%", "\\%")+"%")
 	}
@@ -123,17 +140,20 @@ func Index(r *web.Request) *web.Response {
 	} else {
 		q = q.OrderBy(f.SortBy)
 	}
-	q = q.OrderByDesc("id")
-	p, e := q.Paginate(r, r.Page(10))
+	category := models.QueryCategory().Select("title").WhereColumn("categories.id", "=", "posts.category_id")
+	p, e := q.OrderByDesc("id").
+		Select("id", "title", "is_featured", "created_at", "updated_at").
+		SelectSub(category, "category_title").
+		Paginate[postListRecord](r, r.Page(10))
 	if e != nil {
 		return web.Fail(e)
 	}
 	p = p.WithQueryString()
 	links := p.Links()
-	if len(links) >= 2 {
-		links = links[1 : len(links)-1]
+	d.Pagination = PageInfo{
+		Page: p.CurrentPage(), LastPage: p.LastPage(), Total: p.Total(),
+		Previous: links[0].URL, Next: links[len(links)-1].URL, Links: links[1 : len(links)-1],
 	}
-	d.Pagination = PageInfo{Page: p.CurrentPage(), LastPage: p.LastPage(), Total: p.Total(), Previous: p.PreviousPageURL(), Next: p.NextPageURL(), Links: links}
 	d.Sort = SortLinks{
 		Title:      sortURL(r, "title", f),
 		IsFeatured: sortURL(r, "is_featured", f),
@@ -143,10 +163,18 @@ func Index(r *web.Request) *web.Response {
 		d.Pagination.From = (p.CurrentPage()-1)*p.PerPage() + 1
 		d.Pagination.To = min(p.CurrentPage()*p.PerPage(), p.Total())
 	}
-	for i, x := range p.Items() {
-		z := dto(x)
-		z.Row = d.Pagination.From + i
-		d.Posts = append(d.Posts, z)
+	items := p.Items()
+	d.Posts = make([]PostListItem, 0, len(items))
+	for i, item := range items {
+		row := PostListItem{
+			ID: item.ID, Title: item.Title, IsFeatured: item.IsFeatured,
+			CreatedAt: item.CreatedAt.Format(time.RFC3339), UpdatedAt: item.UpdatedAt.Format(time.RFC3339),
+			Row: d.Pagination.From + i,
+		}
+		if item.Category != nil {
+			row.CategoryTitle = *item.Category
+		}
+		d.Posts = append(d.Posts, row)
 	}
 	d.PublishedURL = publishedURL(r, f)
 	return web.View("posts.index", d)
@@ -223,11 +251,12 @@ func Show(r *web.Request) *web.Response {
 	}
 	d := base(r)
 	x := dto(p)
+	x.ContentHTML = template.HTML(uploads.SanitizeContent(p.Content))
 	d.Post = &x
 	return web.View("posts.show", d)
 }
 func Edit(r *web.Request) *web.Response {
-	p, e := models.QueryPost().With("category").FromRoute(r, "post")
+	p, e := models.QueryPost().FromRoute(r, "post")
 	if e != nil {
 		return web.Fail(e)
 	}
