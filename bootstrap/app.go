@@ -27,5 +27,6 @@ func Options() laravel.Options {
 		Migrations: migrations.All,
 		Seeders:    seeders.All,
 		Commands:   []laravel.Command{&commands.APIToken{}},
+		Packages:   auditorPackages(),
 	}
 }

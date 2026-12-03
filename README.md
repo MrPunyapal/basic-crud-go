@@ -20,6 +20,17 @@ An educational companion to [Laravel Basic CRUD for PHP](https://github.com/MrPu
 - Git.
 - The official Laravel CLI is optional for application commands; install it using the [Laravel Go installation guide](https://laravel.com/go/docs/installation).
 
+## Optional Auditor integration
+
+Laravel Auditor for Go is opt-in and intended for development builds. Install the published module and enable the `auditor` build tag to register its commands. The default build omits the Auditor package and commands.
+
+```sh
+go get github.com/MrPunyapal/laravel-auditor/packages/go@v0.1.0
+go run -tags auditor . list
+go run -tags auditor . auditor:install codex
+```
+
+The Codex skill installs under `.agents/skills/laravel-auditor-go`. The integration lives in `bootstrap/auditor_enabled.go`; the default build uses `bootstrap/auditor_disabled.go`. Do not enable the `auditor` build tag in production.
 ## Setup
 
 Clone the repository and install frontend packages:
